@@ -10,7 +10,7 @@
 
 ## 1. Tanim ve Genel Bakis
 
-`.fac` dosyasi, kayit ID ofsetine gore ileri yonlu sutun nitelik degerlerini saklar. Cift yonlu metin sozlukleri (`_${blok}.unq` / `_${blok}.str`) ile birlikte calisarak ayrik (disjunctive) facet sayimlarinin aninda hesaplanmasini saglar.
+`.fac` dosyasi, kayit ID ofsetine gore ileri yonlu sutun nitelik degerlerini saklar. Cift yonlu metin sozlukleri (`_${blok}.unq`) ile birlikte calisarak ayrik (disjunctive) facet sayimlarinin aninda hesaplanmasini saglar.
 
 ---
 
@@ -28,3 +28,4 @@ Sozluk Deger ID:   [Sozluk ID] [Sozluk ID] [Sozluk ID] ...
 - [Kavram: Ayrik Facet Filtreleme](TR-Concept-Disjunctive-Faceting)
 - [Metot: facet_menu](TR-Method-facet_menu)
 - [Metot: field_fltkeys](TR-Method-field_fltkeys)
+- [Dosya: .unq (Sozluk Indeksi)](TR-File-unq)

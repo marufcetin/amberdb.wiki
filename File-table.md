@@ -27,11 +27,11 @@ The `.table` file defines the authoritative schema structure, field types, valid
     facet_block  => [ 1, 2 ],
     sort_block   => [ 3 ],
     fields => [
-        { name => 'id',       type => 'uint64' },
-        { name => 'title',    type => 'string' },
-        { name => 'category', type => 'string' },
-        { name => 'price',    type => 'float'  },
-        { name => 'stock',    type => 'int'    },
+        { id => 'id',       name => 'ID',         type => 'auto_id' },
+        { id => 'title',    name => 'Title',      type => 'text' },
+        { id => 'category', name => 'Category',   type => 'text' },
+        { id => 'price',    name => 'Price',      type => 'num' },
+        { id => 'stock',    name => 'Stock',      type => 'num' },
     ],
 }
 ```

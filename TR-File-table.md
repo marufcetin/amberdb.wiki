@@ -27,11 +27,11 @@
     facet_block  => [ 1, 2 ],
     sort_block   => [ 3 ],
     fields => [
-        { name => 'id',       type => 'uint64' },
-        { name => 'title',    type => 'string' },
-        { name => 'category', type => 'string' },
-        { name => 'price',    type => 'float'  },
-        { name => 'stock',    type => 'int'    },
+        { id => 'id',       name => 'ID',         type => 'auto_id' },
+        { id => 'title',    name => 'Baslik',     type => 'text' },
+        { id => 'category', name => 'Kategori',   type => 'text' },
+        { id => 'price',    name => 'Fiyat',      type => 'num' },
+        { id => 'stock',    name => 'Stok',       type => 'num' },
     ],
 }
 ```

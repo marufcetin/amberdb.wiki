@@ -23,9 +23,8 @@ Instead of opening, locking, updating indexes, and closing physical database han
 ## 2. Syntax and Signature
 
 ```perl
-my $status = $adb->insert_list($table_id, @records);
-# or passing an array reference of records
-my $status = $adb->insert_list($table_id, \@records);
+# Ingest batch: Pass the list of record array references directly:
+my $status_hash = $adb->insert_list($table_id, @bulk_records);
 ```
 
 ---

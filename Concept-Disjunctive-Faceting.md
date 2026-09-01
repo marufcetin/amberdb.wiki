@@ -40,44 +40,44 @@ Color Filter:     [Color = Black ]                   (AND)
 ## 2. Key Subsystem Components
 
 1. **Partitioned Columnar Bitsets (`_${blk}.fac`):** Each facet-enabled block has an independent forward file mapping Record ID to compact value IDs. Only active, in-stock records are stored.
-2. **Bidirectional String Dictionaries (`_${blk}.unq` / `_${blk}.str`):** Transparently converts arbitrary text labels (e.g. "Space Gray", "16GB RAM") to compact integer dictionary IDs.
-3. **Dynamic Scoping (`base_ids`):** Facet menus can be scoped dynamically to search query results or specific category branches.
+2. **Bidirectional String Dictionaries (`_${blk}.unq`):** Transparently converts arbitrary text labels (e.g. "Space Gray", "16GB RAM") to compact integer dictionary IDs.
+3. **Dynamic Scoping (`base_ids`):** Facet calculations can be restricted dynamically to search result ID arrays (`search_table`) or arbitrary base record filters.
 
 ---
 
 ## 3. Practical Code Example
 
 ```perl
-# Generate faceted navigation menu with counts
+# Generate faceted navigation menu
 my $menu = $adb->facet_menu(
     "catalog_product",
     {
         1 => "5",              # Category = 5
-        2 => ["12", "14" ],   # Brand = 12 OR 14 (Disjunctive multi-select)
+        2 => ["12", "14" ],   # Brand = 12 OR 14 (Disjunctive OR selection)
     },
-    undef,                     # Reads facet_block definitions from schema
+    undef,                     # Automatically uses schema facet_block configuration
     {
-        sort      => "count",  # Sort facet options by descending hit count
-        top       => 10,       # Limit top 10 items per facet group
-        min_count => 1,        # Omit options with 0 matches
+        sort      => "count",  # Sort options by matched item count descending
+        top       => 10,       # Retain top 10 options per group
+        min_count => 1,        # Omit zero-count entries
     }
 );
 
-# $menu contains:
+# $menu structure:
 # {
-#     count         => 56,               # Total matching products
-#     ids           => [101, 104, ...], # Filtered product IDs
-#     groups        => [... ],          # Render-ready menu structure
-#     active_counts => { ... }           # Option count map
+#     count         => 56,               # Total matched products
+#     ids           => [101, 104, ...], # Matched product IDs
+#     groups        => [... ],          # Hierarchical menu tree
+#     active_counts => { ... }           # Raw facet counts
 # }
 ```
 
 ---
 
-## 4. See Also
+## 4. See Also & Related Topics
 
 - [Method: facet_menu](Method-facet_menu)
 - [Method: field_fltkeys](Method-field_fltkeys)
 - [Method: facet_rules](Method-facet_rules)
 - [File: .fac (Facet Bitset Index)](File-fac)
-- [File: .str (String Dictionary)](File-str)
+- [File: .unq (Dictionary Index)](File-unq)

@@ -4,7 +4,25 @@
 
 ---
 
+### Baslangic ve Rehberler
+- [AmberDB Nedir?](TR-Guide-AmberDB-Nedir)
+- [AmberDB Nasil Kurulur?](TR-Guide-Kurulum)
+- [AmberDB Nasil Kullanilir?](TR-Guide-Kullanim)
+- [Temel CRUD Islemleri](TR-Guide-CRUD-Islemleri)
+
+---
+
 ### Mimari Kavramlar
+- [BerkeleyDB (DB_File) Motoru](TR-Concept-Berkeley-DB)
+- [AmberDB Tablo Semasi](TR-Concept-Table-Schema)
+- [Global Bayraklar](TR-Concept-Global-Flags)
+- [Tablo Sema Bayraklari](TR-Concept-Schema-Flags)
+- [Dizin Yapilandirmasi](TR-Concept-Directory-Structure)
+- [Dosya Yapisi (Uzantilar)](TR-Concept-File-Structure)
+- [Tekrarli Genisleyen Bloklar](TR-Concept-Repeat-Blocks)
+- [Otomatik ID](TR-Concept-Auto-ID)
+- [ASCII ID](TR-Concept-ASCII-ID)
+- [Iliskisel Kayitlar](TR-Concept-Relational-Records)
 - [Kayit Anatomisi](TR-Concept-Record-Anatomy)
 - [JOIN-Free Mimari](TR-Concept-JOIN-Free-Architecture)
 - [Paketli Binary Indeks](TR-Concept-8-Byte-Packed-Binary-Index)
@@ -132,7 +150,7 @@
 - [.db](TR-File-db) · [.table](TR-File-table) · [.dbase](TR-File-dbase)
 - [.inx](TR-File-inx) · [.fld](TR-File-fld) · [.src](TR-File-src)
 - [.fac](TR-File-fac) · [.srt](TR-File-srt) · [.slg](TR-File-slg)
-- [.str](TR-File-str) · [.del](TR-File-del) · [.aut](TR-File-aut)
+- [.unq](TR-File-unq) · [.del](TR-File-del) · [.aut](TR-File-aut)
 - [.cnt](TR-File-cnt) · [.txn](TR-File-txn) · [.amberdb](TR-File-amberdb)
 - [.csv](TR-File-csv) · [.cache](TR-File-cache) · [.tmp](TR-File-tmp)
 

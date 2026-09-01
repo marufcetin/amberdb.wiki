@@ -40,7 +40,7 @@ Renk Filtresi:     [Renk = Siyah ]                    (AND)
 ## 2. Alt Sistem Bilesenleri
 
 1. **Kolon Tabanli Bitset Dosyalari (`_${blk}.fac`):** Her facet blogu icin kayit ID'lerini sikistirilmis deger ID'lerine esleyen ileri yonlu dosyalardir. Yalnizca aktif ve stogu bulunan urunler saklanir.
-2. **Cift Yonlu Sozlukler (`_${blk}.unq` / `_${blk}.str`):** Metin tabanli etiketleri (orn: "Uzay Grisi", "16GB RAM") sayisal sozluk anahtarlarina cevirir.
+2. **Cift Yonlu Sozlukler (`_${blk}.unq`):** Metin tabanli etiketleri (orn: "Uzay Grisi", "16GB RAM") sayisal sozluk anahtarlarina cevirir.
 3. **Dinamik Kapsam (`base_ids`):** Facet menusu bir arama sorgusu sonucuna (`search_table`) veya ozel bir urun listesine dinamik olarak sinirlanabilir.
 
 ---
@@ -80,4 +80,4 @@ my $menu = $adb->facet_menu(
 - [Metot: field_fltkeys](TR-Method-field_fltkeys)
 - [Metot: facet_rules](TR-Method-facet_rules)
 - [Dosya: .fac (Facet Bitset Indeksi)](TR-File-fac)
-- [Dosya: .str (Sozluk Dosyasi)](TR-File-str)
+- [Dosya: .unq (Sozluk Indeksi)](TR-File-unq)

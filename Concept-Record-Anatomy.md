@@ -90,7 +90,7 @@ $adb->modify_id("catalog_product", @fetched);
 
 > [!IMPORTANT]
 > **Array Offset Alignment:**
-> Schema block configurations (such as `match_block => [1, 2 ]`, `search_block => [1 ]`, and `sort_block => 3`) directly refer to the 1-based data block positions in `@record`. Block 1 is `$record[1]`, Block 2 is `$record[2]`, etc. Never configure block 0 for search or facet indexing, as block 0 is reserved exclusively for the primary key.
+> Schema block configurations (such as `match_block => [1, 2 ]`, `search_block => [1 ]`, `sort_block => [ 3 ]`, `slug_block => [ 1, 2 ]`) directly refer to the 1-based data block positions in `@record`. Block 1 is `$record[1]`, Block 2 is `$record[2]`, etc. Never configure block 0 for search or facet indexing, as block 0 is reserved exclusively for the primary key.
 
 > [!WARNING]
 > **Modifying Records In-Place:**

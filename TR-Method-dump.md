@@ -10,7 +10,7 @@
 
 ## 1. Tanim ve Genel Bakis
 
-`dump()`, semalari (`schema/*.table`, `schema/*.dbase`), yetkili ana veri tablolarini (`tables/*.db`, `*.del`, `*.aut`, `*.cnt`, `*.str`) ve SHA-256 kriptografik dogrulama dosyasini (`manifest.json`) iceren sikistirilmis, tasinabilir bir `.amberdb` veritabani arşivi olusturur. Boyutu kucuk tutmak icin turetilmis ikincil indeksleri arşive dahil etmez.
+`dump()`, semalari (`schema/*.table`, `schema/*.dbase`), yetkili ana veri tablolarini (`tables/*.db`, `*.del`, `*.aut`, `*.cnt`, `*.unq`) ve SHA-256 kriptografik dogrulama dosyasini (`manifest.json`) iceren sikistirilmis, tasinabilir bir `.amberdb` veritabani arşivi olusturur. Boyutu kucuk tutmak icin turetilmis ikincil indeksleri arşive dahil etmez.
 
 ---
 

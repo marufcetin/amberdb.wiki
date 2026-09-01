@@ -29,7 +29,7 @@ $tools->dump() veya Zamanlanmis Cron ile Tetiklenir
                  
      backup/YYYY/amberdb_YYYY-MM-DD.amberdb (Gzip tar arsivi)
      - Semalari icerir: schema/*.table, schema/*.dbase
-     - Yetkili ana tablolari icerir: tables/*.db, *.del, *.aut, *.cnt, *.str
+     - Yetkili ana tablolari icerir: tables/*.db, *.del, *.aut, *.cnt, *.unq
      - SHA-256 manifest.json ile kriptografik olarak dogrulanir
      - Turetilmis indeksleri (.inx, .fld, .src, .fac, .srt) yer kazanmak icin haric tutar
      - Geri yukleme aninda set_index ile tum indeksleri deterministik olarak yeniden insa eder

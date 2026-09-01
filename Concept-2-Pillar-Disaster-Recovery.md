@@ -29,7 +29,7 @@ Triggered via $tools->dump() / Cron
                  
      backup/YYYY/amberdb_YYYY-MM-DD.amberdb (Gzip tar archive)
      - Contains schemas: schema/*.table, schema/*.dbase
-     - Contains master tables: tables/*.db, *.del, *.aut, *.cnt, *.str
+     - Contains master tables: tables/*.db, *.del, *.aut, *.cnt, *.unq
      - Verified with SHA-256 manifest.json
      - Excludes derived indexes (.inx, .fld, .src, .fac, .srt) for space
      - Auto-reconstructs indexes deterministically via set_index on restore

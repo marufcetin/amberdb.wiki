@@ -10,15 +10,15 @@
 
 ## 1. Definition and Overview
 
-The `.fac` file stores columnar forward attribute values mapped directly by Record ID offset. Together with string dictionaries (`_${block_idx}.unq` / `_${block_idx}.str`), it enables instantaneous disjunctive (OR) facet menu count aggregations.
+The `.fac` file stores columnar forward attribute values mapped directly by Record ID offset. Together with string dictionaries (`_${block_idx}.unq`), it enables instantaneous disjunctive (OR) facet menu count aggregations.
 
 ---
 
-## 2. Structure
+## 2. Binary Layout
 
 ```text
-Record ID Offset:  [0..3]     [4..7]     [8..11] ...
-Value / Dict ID:   [Dict ID]  [Dict ID]  [Dict ID] ...
+Record ID Offset:  [0..3]      [4..7]      [8..11] ...
+Dictionary Val ID: [Val ID]    [Val ID]    [Val ID] ...
 ```
 
 ---
@@ -28,3 +28,4 @@ Value / Dict ID:   [Dict ID]  [Dict ID]  [Dict ID] ...
 - [Concept: Disjunctive Faceting](Concept-Disjunctive-Faceting)
 - [Method: facet_menu](Method-facet_menu)
 - [Method: field_fltkeys](Method-field_fltkeys)
+- [File: .unq (Dictionary Index)](File-unq)

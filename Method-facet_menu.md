@@ -10,7 +10,7 @@
 
 ## 1. Definition and Overview
 
-`facet_menu()` generates dynamic, multi-dimensional faceted navigation menus for catalog and search interfaces. It computes accurate disjunctive (OR) and conjunctive (AND) hit counts across millions of records using columnar bitset files (`.fac`) and bidirectional string dictionaries (`.unq` / `.str`).
+`facet_menu()` generates dynamic, multi-dimensional faceted navigation menus for catalog and search interfaces. It computes accurate disjunctive (OR) and conjunctive (AND) hit counts across millions of records using columnar bitset files (`.fac`) and bidirectional string dictionaries (`.unq`).
 
 ---
 

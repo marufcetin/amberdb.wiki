@@ -90,7 +90,7 @@ $adb->modify_id("catalog_product", @gelen);
 
 > [!IMPORTANT]
 > **Sema Blok Indis Uyumu:**
-> Semada tanimlanan indeks alanlari (`match_block => [1, 2 ]`, `search_block => [1 ]`, `sort_block => 3`), `@kayit` dizisinin 1-tabanli veri bloklarini gosterir. 1. Blok `$kayit[1]`, 2. Blok `$kayit[2]` dir. 0. blok daima birincil anahtara ayrilmistir; arama veya filtre blogu olarak atanmamalidir.
+> Semada tanimlanan indeks alanlari (`match_block => [1, 2 ]`, `search_block => [1 ]`, `sort_block => [ 3 ]`, `slug_block => [ 1, 2 ]`), `@kayit` dizisinin 1-tabanli veri bloklarini gosterir. 1. Blok `$kayit[1]`, 2. Blok `$kayit[2]` dir. 0. blok daima birincil anahtara ayrilmistir; arama veya filtre blogu olarak atanmamalidir.
 
 > [!WARNING]
 > **Guncelleme Sirasinda ID Korunumu:**

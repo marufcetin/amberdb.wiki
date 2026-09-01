@@ -23,9 +23,8 @@ Her kayit icin ayri ayri dosya acma, kilitleme ve indeks guncelleme yapmak yerin
 ## 2. Sozdizimi ve Imza
 
 ```perl
-my $durum = $adb->insert_list($tablo_adi, @kayitlar);
-# veya kayit dizisi referansi gecerek
-my $durum = $adb->insert_list($tablo_adi, \@kayitlar);
+# Toplu ekleme: Dizi referanslari listesi dogrudan aktarilir:
+my $statu = $adb->insert_list($tablo_adi, @toplu_kayitlar);
 ```
 
 ---
