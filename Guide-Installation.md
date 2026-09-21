@@ -80,73 +80,64 @@ When building from source, pull the latest changes via `git pull`, rerun `make t
 
 ## 4. RAM-Disk Shared Memory Setup
 
-For high-throughput workloads requiring sub-microsecond ($<1\mu s$) read/write access, AmberDB can mount an operating system shared-memory RAM-Disk under `dbstore/cache/`.
+For high-throughput workloads requiring sub-microsecond ($<1\mu s$) read/write access, AmberDB can mount an operating system shared-memory RAM-Disk.
 
 ```text
 RAM-Disk Mount Architecture
 
- Linux:    /dev/shm or tmpfs mount ──> dbstore/cache/
- Windows:  ImDisk Virtual Drive (R:) ──> dbstore/cache/ (Junction / Symlink)
+ Linux:    /dev/shm/amberdb_$dbname (Native Shared Memory)
+ Windows:  R:/amberdb_$dbname (ImDisk Virtual Drive)
+ macOS:    /Volumes/amberdb_$dbname (APFS RAM-Disk)
 ```
 
-### Why Root / Administrator Privileges are Required
-Creating a RAM-Disk allocates physical system memory directly from the OS kernel and attaches it as a virtual filesystem (`tmpfs` / `ImDisk`). Under Linux, macOS, and Windows security models, mounting virtual filesystems and creating block devices strictly require **`root` (Linux/macOS) or `Administrator` (Windows)** privileges.
+### 4.1 RAM-Disk Management and Commands
 
-### 4.1 Using the RAM-Disk CLI Tool (`bin/setup_ramdisk.pl`)
+#### Windows (via ImDisk):
+On Windows, manage the RAM-disk using `bin\setup_windows.bat`:
+```cmd
+:: Mount RAM-disk (512MB on Drive R:):
+bin\setup_windows.bat start 512M R:
 
-AmberDB provides a cross-platform RAM-disk manager script: `bin/setup_ramdisk.pl`.
+:: Check Mount Status:
+bin\setup_windows.bat status
 
-#### Check Status (No privileges required):
-```bash
-perl bin/setup_ramdisk.pl --status
+:: Unmount RAM-disk:
+bin\setup_windows.bat stop R:
 ```
-
-#### Mount RAM-Disk (Start):
-```bash
-# Linux / macOS (Run with sudo):
-sudo perl bin/setup_ramdisk.pl --start --size 512M
-
-# Windows (Elevated PowerShell / CMD as Administrator):
-perl bin/setup_ramdisk.pl --start --size 512M --drive R:
-```
-
-#### Unmount RAM-Disk (Stop):
-```bash
-# Linux / macOS:
-sudo perl bin/setup_ramdisk.pl --stop
-
-# Windows:
-perl bin/setup_ramdisk.pl --stop
-```
-
-### 4.2 Platform-Specific Helper Scripts
-
-AmberDB includes ready-to-run scripts under `bin/`:
-- **Linux / Unix Bash:** `sudo ./bin/setup_ramdisk.sh start 512M`
-- **Windows PowerShell:** `powershell -ExecutionPolicy Bypass -File .\bin\setup_ramdisk.ps1 -Action start -Size 512MB`
-- **Windows Batch (CMD):** `.\bin\setup_ramdisk.bat start`
 
 > [!IMPORTANT]
 > **ImDisk Requirement on Windows:**  
 > To use RAM-disks on Windows, **ImDisk Toolkit** must be installed (`choco install imdisk-toolkit` or via its official installer).
 
-### 4.3 Runtime RAM-Disk Diagnostics in Perl
+#### Linux:
+On Linux, `/dev/shm` is provided directly by the kernel as shared memory and is utilized automatically by AmberDB.
 
-You can verify RAM-disk availability programmatically inside your Perl application using `$adb->cache_setup()`:
+#### macOS:
+On macOS, mounted APFS RAM-disks under `/Volumes` are detected automatically.
+
+#### Background Sync Daemon (Tier 4):
+When using Tier 4 (asynchronous write-behind), start the daemon to flush journaled events to persistent disk:
+```bash
+perl bin/amberdb_daemon.pl start
+perl bin/amberdb_daemon.pl status
+perl bin/amberdb_daemon.pl stop
+```
+
+### 4.2 Transparent Integration in Perl
+
+Once the RAM-disk is mounted, AmberDB integrates with it seamlessly. When `use_ramdisk` is configured globally or per-table, the engine automatically checks if the RAM-disk is mounted. If available, operations run at memory speeds; if the RAM-disk is not mounted, AmberDB enforces a strict Zero-Fallback (`Strict Zero-Fallback`) policy where RAM-disk paths evaluate to empty strings (`""`) and operations execute directly on persistent disk storage.
 
 ```perl
 use AmberDB;
 
-my $adb = AmberDB->new(path => { dbase_dir => "./dbstore" });
+# Initialize with transparent RAM-disk acceleration enabled
+my $adb = AmberDB->new(
+    cfg  => { use_ramdisk => 1 },
+    path => { dbase_dir   => "./dbstore" }
+);
 
-# Fetch RAM-disk diagnostic report
-my $diag = $adb->cache_setup();
-
-if ($diag->{is_mounted}) {
-    print "RAM-Disk Active: $diag->{mount_type}, Size: $diag->{cache_size}\n";
-} else {
-    print "RAM-Disk inactive, running on persistent disk storage.\n";
-}
+# Standard operations run at memory speed automatically
+my @rec = $adb->read_id("catalog_category", 12);
 ```
 
 ---
@@ -156,6 +147,3 @@ if ($diag->{is_mounted}) {
 - [Guide: What is AmberDB?](Guide-What-is-AmberDB)
 - [Guide: How to Use AmberDB](Guide-Usage-Quickstart)
 - [Concept: RAM-Disk Acceleration](Concept-RAM-Disk-Acceleration)
-- [Method: cache_setup](Method-cache_setup)
-- [Method: cache_preload](Method-cache_preload)
-- [File: .cache (Memory Mirror)](File-cache)

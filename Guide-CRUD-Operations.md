@@ -27,7 +27,7 @@ CRUD operations are split into single-record methods (`insert_id`, `read_id`, `m
 
 ### 2.1 Single-Record Insert (`insert_id`)
 
-When inserting a new record, specify `0` or `undef` at index 0. The engine allocates a unique 64-bit auto-increment ID, synchronizes all secondary indexes (`.inx`, `.fld`, `.src`, `.fac`, `.srt`, `.slg`), and returns the allocated ID.
+When inserting a new record, specify `0` or `undef` at index 0. The engine allocates a unique 64-bit auto-increment ID, synchronizes all secondary indexes (`.inx`, `.fld`, `.src`, `.fac`, `.slg`), and returns the allocated ID.
 
 ```perl
 # Record definition with 0 at index 0
@@ -57,7 +57,7 @@ my @batch_records = (
 );
 
 # Returns status hash mapping inserted IDs ($status_hash->{ID} = 1):
-my $status_hash = $adb->insert_list("catalog_products", @batch_records);
+my $status_hash = $adb->insert_list("catalog_product", @batch_records);
 print "Batch insert complete. Inserted IDs: " . join(", ", keys %$status_hash) . "\n";
 ```
 
@@ -92,13 +92,16 @@ my @all_users = $adb->read_all("member_users");
 # 2. Paginated scan (limit > 0: First return value is the total count integer)
 my ($total_count, @page) = $adb->read_all(
     "member_users",
-    start => 0,
-    limit => 20,
-    sort  => -1 # Sort ascending by Block 1 (Name)
+    {
+        offset => 0,
+        limit  => 20,
+        sort   => -1, # Sort ascending by Block 1 (Name)
+    }
 );
 
 # 3. Keys-only scan (returns only record IDs for extreme memory efficiency)
-my ($total, @page_ids) = $adb->read_all("member_users", 0, 50, keys_only => 1);
+my ($total, @page_ids) = $adb->read_all("member_users", { offset => 0, limit => 50, keys_only => 1 });
+my @all_ids            = $adb->read_all("member_users", { keys_only => 1 });
 ```
 
 ### 3.3 Batch Read by IDs (`read_list`)

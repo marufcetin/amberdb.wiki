@@ -13,8 +13,8 @@
 **Tiered Hot/Cold Storage and Junk Indexing** is AmberDB's automated lifecycle management system for partitioning active operational records from stale, expired, out-of-stock, or historical data.
 
 Rather than moving passive records to separate archive tables (which breaks ID references and complicates application logic), AmberDB keeps all data inside the single master `.db` table while partitioning secondary indexes into two distinct tiers:
-- **Hot / Active Tier (Tier A):** Active records indexed into standard files (`.inx`, `.fld`, `.src`, `.fac`, `.srt`).
-- **Cold / Junk Tier (Tier B):** Passive or out-of-stock records indexed into separate junk index files (`.jinx`, `.jfld`, `.jsrc`).
+- **Hot / Active Tier (Tier A):** Active records indexed into standard files (`.inx`, `.fld`, `.src`, `.fac`).
+- **Cold / Junk Tier (Tier B):** Passive or out-of-stock records indexed into separate junk index keys.
 
 Queries can seamlessly target active records only (`jnktype => 'A'`), historical records only (`jnktype => 'B'`), or execute high-speed single-pass hybrid searches (`jnktype => 'AB'`).
 
@@ -31,10 +31,10 @@ Tiered Storage Index Partitioning Architecture
                                                                         
        Tier A (Hot Storage)                                      Tier B (Cold Storage)
                          
- Primary Index:  .inx                                    Primary Index:  .jinx         
- Field Matches:  _1.fld, _2.fld                          Field Matches:  _1.jfld       
- Full-Text Search: _3.src                                Full-Text Search: _3.jsrc     
- Facet Bitsets:  _4.fac                                 
+ Primary Index:  .inx ("keys")                           Primary Index:  .inx ("j:keys")
+ Field Matches:  .fld ("$blk:$val")                      Field Matches:  .fld ("j:$blk:$val")
+ Full-Text Search: .src ("$blk:$word")                   Full-Text Search: .src ("j:$blk:$word")
+ Facet Index:    .fac                                 
 
 ```
 
@@ -76,17 +76,21 @@ Rules are defined in the table schema (`schema/*.table`):
 # 1. Search only active products on the public storefront
 my ($active_count, @store_results) = $adb->search_table(
     "catalog_product", "wireless keyboard",
-    start   => 0,
-    limit   => 20,
-    jnktype => 'A'
+    {
+        offset  => 0,
+        limit   => 20,
+        jnktype => 'A',
+    }
 );
 
 # 2. Search entire archive including passive/discontinued items
 my ($all_count, @archive_results) = $adb->search_table(
     "catalog_product", "wireless keyboard",
-    start   => 0,
-    limit   => 20,
-    jnktype => 'AB'
+    {
+        offset  => 0,
+        limit   => 20,
+        jnktype => 'AB',
+    }
 );
 ```
 
@@ -98,4 +102,3 @@ my ($all_count, @archive_results) = $adb->search_table(
 - [Method: field_fetch](Method-field_fetch)
 - [Flag: use_junk](Flag-use_junk)
 - [Flag: jnktype](Flag-jnktype)
-- [File: .jinx (Junk Record Index)](File-jinx)

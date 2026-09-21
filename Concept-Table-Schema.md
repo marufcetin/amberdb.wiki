@@ -19,9 +19,9 @@ AmberDB Table Schema Anatomy (.table)
 
  ┌───────────────────────────────────────────────────────────────┐
  │ Table Metadata & Operational Flags                            │
- │  - id_type: 'num' | 'ascii'    - auto_id: 1                   │
+ │  - use_simple: 0 | 1           - auto_id: 1                   │
  │  - keep_deleted: 1             - log_owner: 1                 │
- │  - use_cache: 2                - cache_ttl: 3600              │
+ │  - use_ramdisk: 2              - ramdisk_ttl: 3600            │
  ├───────────────────────────────────────────────────────────────┤
  │ Indexing Block Mappings (1-Based Block Array References)      │
  │  - match_block: [1, 2]         - search_block: [1, 3]         │
@@ -42,25 +42,24 @@ AmberDB Table Schema Anatomy (.table)
 
 ---
 
-## 2. Canonical Schema Example (`schema/catalog_products.table`)
+## 2. Canonical Schema Example (`schema/catalog_product.table`)
 
 ```perl
-# dbstore/schema/catalog_products.table
+# dbstore/schema/catalog_product.table
 {
     name         => "Product Catalog",
-    id_type      => "num",          # "num" (64-bit unsigned int) or "ascii" (max 8 bytes)
     auto_id      => 1,              # 1: Auto-increment 64-bit ID, 0: Manual ID
     keep_deleted => 1,              # 1: Soft-delete into .del file (Recycle bin)
     log_owner    => 1,              # 1: Log user modifications into .aut audit trail
     use_counter  => 1,              # 1: Enable high-concurrency view counter (.cnt)
-    use_cache    => 2,              # 2: Strict RAM-Disk memory mirroring
-    cache_ttl    => 3600,           # Cache TTL expiration in seconds
+    use_ramdisk  => 2,              # 2: Strict RAM-Disk memory mirroring
+    ramdisk_ttl  => 3600,           # RAM-Disk TTL expiration in seconds
     
     # 1-Based Block Index Mappings:
     match_block  => [ 2, 5 ],       # .fld Exact-match secondary indexes
     search_block => [ 1 ],          # .src Full-text search index
     facet_block  => [ 2 ],          # .fac Columnar multi-dimensional facet index
-    sort_block   => [ 3 ],          # .srt Pre-sorted binary index (Price: Block 3)
+    sort_block   => [ 3 ],          # .inx Pre-sorted binary index (Price: Block 3)
     slug_block   => [ 1, 4, 2 ],    # .slg Bidirectional URL slug map: resolved in sequence (1/4/2)
     
     # Field Specifications:
@@ -103,11 +102,11 @@ Schema alterations in AmberDB never require table locks or expensive database mi
 
 ```perl
 # Dynamically add category to full-text search at runtime
-my $schema = $adb->table_attr("catalog_products");
+my $schema = $adb->table_attr("catalog_product");
 $schema->{search_block} = [ 1, 2 ]; # Now Category is also indexed in search_block
 
 # Apply updated schema live in memory
-$adb->table_attr("catalog_products", $schema);
+$adb->table_attr("catalog_product", $schema);
 ```
 
 ---

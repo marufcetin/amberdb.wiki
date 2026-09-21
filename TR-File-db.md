@@ -3,14 +3,14 @@
 [Turkce Dokumantasyon](TR-File-db) | [English Documentation](File-db)
 
 > **Kategori:** Dosya Formatlari ve Depolama  
-> **Konum:** `dbstore/tables/${tablo_adi}.db`  
+> **Konum:** `dbstore/table/${tablo_adi}.db`  
 > **Format:** Berkeley DB 1.85 Hash Tablosu (`DB_File`)
 
 ---
 
 ## 1. Tanim ve Genel Bakis
 
-`.db` dosyasi, AmberDB'nin tek yetkili hakikat kaynagidir (single source of truth). Serilestirilmis kayit govdelerini birincil anahtarlara gore saklar. Diger tum ikincil indeksler (`.inx`, `.src`, `.fld`, `.fac`, `.srt`) turetilmis yapilardir ve istendigi zaman `.db` dosyasindan yeniden uretilebilir.
+`.db` dosyasi, AmberDB'nin tek yetkili hakikat kaynagidir (single source of truth). Serilestirilmis kayit govdelerini birincil anahtarlara gore saklar. Diger tum ikincil indeksler (`.inx`, `.src`, `.fld`, `.fac`, `.slg`) turetilmis yapilardir ve istendigi zaman `.db` dosyasindan yeniden uretilebilir.
 
 ---
 

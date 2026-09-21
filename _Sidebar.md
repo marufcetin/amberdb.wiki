@@ -9,6 +9,7 @@
 - [How to Install AmberDB](Guide-Installation)
 - [How to Use AmberDB](Guide-Usage-Quickstart)
 - [Core CRUD Operations](Guide-CRUD-Operations)
+- [Command Line Interface (CLI)](Guide-CLI)
 
 ---
 
@@ -21,7 +22,7 @@
 - [File Structure (Extensions)](Concept-File-Structure)
 - [Repeat Blocks](Concept-Repeat-Blocks)
 - [Auto-Increment ID](Concept-Auto-ID)
-- [ASCII ID](Concept-ASCII-ID)
+- [String Keys & Simple Mode](Concept-ASCII-ID)
 - [Relational Records](Concept-Relational-Records)
 - [Record Anatomy](Concept-Record-Anatomy)
 - [JOIN-Free Architecture](Concept-JOIN-Free-Architecture)
@@ -44,13 +45,21 @@
 - [set_datadir](Method-set_datadir)
 - [insert_id](Method-insert_id)
 - [insert_list](Method-insert_list)
+- [insert_field](Method-insert_field)
+- [insert_links](Method-insert_links)
 - [modify_id](Method-modify_id)
 - [modify_list](Method-modify_list)
+- [update_id](Method-update_id)
+- [update_list](Method-update_list)
+- [update_field](Method-update_field)
 - [delete_id](Method-delete_id)
 - [delete_list](Method-delete_list)
+- [delete_field](Method-delete_field)
 - [read_id](Method-read_id)
 - [read_all](Method-read_all)
 - [read_list](Method-read_list)
+- [inflate](Method-inflate)
+- [deflate](Method-deflate)
 - [exist_id](Method-exist_id)
 - [exist_list](Method-exist_list)
 - [exist_table](Method-exist_table)
@@ -77,6 +86,7 @@
 
 ### Transactions & Locks
 - [transact_start](Method-transact_start)
+- [transact_error](Method-transact_error)
 - [transact_end](Method-transact_end)
 - [transact_commit](Method-transact_commit)
 - [transact_rollback](Method-transact_rollback)
@@ -86,13 +96,9 @@
 
 ---
 
-### Cache, Buffer & Low-Level
-- [cache_setup](Method-cache_setup)
-- [cache_read](Method-cache_read)
-- [cache_write](Method-cache_write)
-- [cache_delete](Method-cache_delete)
-- [cache_preload](Method-cache_preload)
-- [cache_ensure](Method-cache_ensure)
+### Cache & Low-Level
+- [get_cache](Method-get_cache)
+- [set_cache](Method-set_cache)
 - [buffer_write](Method-buffer_write)
 - [buffer_read](Method-buffer_read)
 - [buffer_delete](Method-buffer_delete)
@@ -120,6 +126,7 @@
 ---
 
 ### Maintenance & Tools
+- [amberdb_cli.pl Console](Guide-CLI)
 - [dump](Method-dump)
 - [restore](Method-restore)
 - [set_index](Method-set_index)
@@ -130,9 +137,13 @@
 ---
 
 ### Configuration Flags
+- [dbase_dir](Flag-dbase_dir)
+- [table_dir](Flag-table_dir)
 - [log_owner](Flag-log_owner)
 - [use_counter](Flag-use_counter)
 - [use_junk](Flag-use_junk)
+- [use_ramdisk](Flag-use_ramdisk)
+- [ramdisk_ttl](Flag-ramdisk_ttl)
 - [keep_deleted](Flag-keep_deleted)
 - [auto_id](Flag-auto_id)
 - [buffer_write](Flag-buffer_write)
@@ -141,7 +152,7 @@
 - [no_backup](Flag-no_backup)
 - [jnktype](Flag-jnktype)
 - [keys_only](Flag-keys_only)
-- [id_type](Flag-id_type)
+- [use_simple](Flag-use_simple)
 - [language](Flag-language)
 
 ---
@@ -149,10 +160,10 @@
 ### File Formats
 - [.db](File-db) · [.table](File-table) · [.dbase](File-dbase)
 - [.inx](File-inx) · [.fld](File-fld) · [.src](File-src)
-- [.fac](File-fac) · [.srt](File-srt) · [.slg](File-slg)
-- [.unq](File-unq) · [.del](File-del) · [.aut](File-aut)
-- [.cnt](File-cnt) · [.txn](File-txn) · [.amberdb](File-amberdb)
-- [.csv](File-csv) · [.cache](File-cache) · [.tmp](File-tmp)
+- [.fac](File-fac) · [.slg](File-slg) · [.lnk](File-lnk)
+- [.unq](File-unq) · [.del](File-del) · [.aut](File-aut) 
+- [.cnt](File-cnt) · [.amberdb](File-amberdb) · [.csv](File-csv)
+- [.tmp](File-tmp)
 
 ---
 

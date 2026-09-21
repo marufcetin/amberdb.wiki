@@ -19,9 +19,9 @@ AmberDB Tablo Sema Anatomisi (.table)
 
  ┌───────────────────────────────────────────────────────────────┐
  │ Tablo Baslik Nitelikleri (Meta-Flags)                         │
- │  - id_type: 'num' | 'ascii'    - auto_id: 1                   │
+ │  - use_simple: 0 | 1           - auto_id: 1                   │
  │  - keep_deleted: 1             - log_owner: 1                 │
- │  - use_cache: 2                - cache_ttl: 3600              │
+ │  - use_ramdisk: 2              - ramdisk_ttl: 3600            │
  ├───────────────────────────────────────────────────────────────┤
  │ Indeksleme Blok Eslestirmeleri (1-Tabanli Blok Dizi Refleri)  │
  │  - match_block: [1, 2]         - search_block: [1, 3]         │
@@ -42,25 +42,24 @@ AmberDB Tablo Sema Anatomisi (.table)
 
 ---
 
-## 2. Ornek Sema Dosyasi (`schema/catalog_products.table`)
+## 2. Ornek Sema Dosyasi (`schema/catalog_product.table`)
 
 ```perl
-# dbstore/schema/catalog_products.table
+# dbstore/schema/catalog_product.table
 {
     name         => "Urun Katalogu",
-    id_type      => "num",          # "num" (64-bit uint) veya "ascii" (max 8 bayt)
     auto_id      => 1,              # 1: Otomatik artan ID, 0: Manuel ID
     keep_deleted => 1,              # 1: Silinenleri .del dosyasina tasi (Cop kutusu)
     log_owner    => 1,              # 1: Kullanici degisiklik izini .aut'a kaydet
     use_counter  => 1,              # 1: Goruntulenme/hit sayacini .cnt'de tut
-    use_cache    => 2,              # 2: Kati RAM-Disk yansitmasi
-    cache_ttl    => 3600,           # Saniye cinsinden onbellek omru
+    use_ramdisk  => 2,              # 2: Kati RAM-Disk yansitmasi
+    ramdisk_ttl  => 3600,           # Saniye cinsinden RAM-Disk omru
     
     # Indeksleme Eslemeleri (1-Tabanli Blok Numaralari):
     match_block  => [ 2, 5 ],       # .fld Birebir eslesme indeksleri
     search_block => [ 1 ],          # .src Tam metin arama indeksi
     facet_block  => [ 2 ],          # .fac Cok boyutlu facet filtreleme indeksi
-    sort_block   => [ 3 ],          # .srt Onceden siralanmis binary indeksler (Fiyat: Blok 3)
+    sort_block   => [ 3 ],          # .inx Onceden siralanmis binary indeksler (Fiyat: Blok 3)
     slug_block   => [ 1, 4, 2 ],    # .slg URL slug haritasi: Bloklar sirasiyla cozumlenip birlestirilir (1/4/2)
     
     # Alan Tanimlari:
@@ -103,11 +102,11 @@ AmberDB'de sema degistirmek icin tablolari yeniden olusturmak veya migration scr
 
 ```perl
 # Calisma zamaninda tabloya yeni bir arama blogu ekleme
-my $schema = $adb->table_attr("catalog_products");
+my $schema = $adb->table_attr("catalog_product");
 $schema->{search_block} = [ 1, 2 ]; # Artik Kategori de tam metin aramada
 
 # Semayi canli olarak guncelle
-$adb->table_attr("catalog_products", $schema);
+$adb->table_attr("catalog_product", $schema);
 ```
 
 ---

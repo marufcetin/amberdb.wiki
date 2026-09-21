@@ -10,12 +10,15 @@
 
 ## 1. Tanim ve Genel Bakis
 
-**8-Byte Paketli Binary Indeksleme Mekanizmasi**, AmberDB'nin birincil kayit kimlik listeleri (`.inx`), onceden siralanmis sorgu matrisleri (`.srt`) ve soguk veri indeksleri (`.jinx`) icin kullandigi ozel ikili depolama bicimidir.
+**8-Byte Paketli Binary Indeksleme Mekanizmasi**, AmberDB'nin birincil kayit kimlik listeleri, onceden siralanmis sorgu matrisleri (`s:`) ve soguk veri indeksleri (`j:`) icin `.inx` icin kullandigi ozel ikili depolama bicimidir.
 
-Kayit ID'lerini degisken uzunluklu metinler veya serilestirilmis diziler olarak saklamak yerine, Perl'in `pack("Q*", @id_list)` / `pack("a8*", @id_list)` mekanizmasi kullanilarak her bir ID kesinlikle 8-byte (64-bit) sabit genislikli ikili bayt blogu olarak paketlenir. Bu mimari, bellek icinde ve diskte sifir kopyalama ile alt-milisaniye duzeyinde $O(1)$ substring dilimleme ve sayfalama imkani sunar.
+Kayit ID'lerini degisken uzunluklu metinler veya serilestirilmis diziler olarak saklamak yerine, Perl'in `pack("(Q>)*", @id_list)` mekanizmasi kullanilarak her bir ID kesinlikle 8-byte (64-bit Big-Endian) sabit genislikli ikili bayt blogu olarak paketlenir. Bu mimari, bellek icinde ve diskte sifir kopyalama ile alt-milisaniye duzeyinde $O(1)$ substring dilimleme ve sayfalama imkani sunar.
+
+> [!NOTE]
+> UUID, e-posta veya slug gibi serbest metin anahtarlarina ihtiyac duyan tablolar icin AmberDB tablo bazinda **Basit Mod (`use_simple => 1`)** sunar. Bu modda `.inx` ikili indeksi uretilmez; 255 bayta kadar serbest metin anahtarlar dogrudan Berkeley DB anahtar-deger katmaninda calisir.
 
 ```text
-Fiziksel 8-Byte Paketli Binary Tampon Yapisi (.inx / .srt)
+Fiziksel 8-Byte Paketli Binary Tampon Yapisi (.inx)
 
  Bayt 0..7     Bayt 8..15    Bayt 16..23   Bayt 24..31   Bayt (N-1)*8..N*8
 
@@ -35,7 +38,7 @@ Fiziksel 8-Byte Paketli Binary Tampon Yapisi (.inx / .srt)
 1. Bayt ofseti aninda hesaplanir: `$ofset = 1000 * 8 = 8000`.
 2. Hedef dilim boyutu: `$uzunluk = 20 * 8 = 160` bayt.
 3. 160 baytlik veri `substr($binary_tampon, 8000, 160)` ile $O(1)$ zamanda tek hamlede kesilir.
-4. Kesilen 20 ID `unpack("Q*", $dilim)` ile listeye cevrilir. Geriye kalan 999.980 kayit bellege hic yuklenmez.
+4. Kesilen 20 ID `unpack("(Q>)*", $dilim)` ile listeye cevrilir. Geriye kalan 999.980 kayit bellege hic yuklenmez.
 
 ### `keys_only` Bellek Tasarrufu
 `read_all`, `field_fetch` veya `search_table` metoduna `keys_only => 1` parametresi gecildiginde, `.db` ana tablosundaki agir kayit govdesi cozulmez. Yalnizca filtreden gecen ID'ler dondurulur; bu sayede RAM tuketimi %95 oraninda duser.
@@ -57,11 +60,11 @@ Fiziksel 8-Byte Paketli Binary Tampon Yapisi (.inx / .srt)
 
 ```perl
 # 1. Binary indeks optimizasyonu ile 2. sayfayi (20-40 arasi) okuma
-my ($toplam_sayi, @sayfa_kayitlari) = $adb->read_all("catalog_product", 20, 20);
+my ($toplam_sayi, @sayfa_kayitlari) = $adb->read_all("catalog_product", { offset => 20, limit => 20 });
 print "Katalogdaki Toplam Urun: $toplam_sayi\n";
 
 # 2. keys_only ile salt-ID boru hatti (Hafif ve yuksek hizli)
-my ($sayi, @urun_idleri) = $adb->read_all("catalog_product", 0, 50, keys_only => 1);
+my ($sayi, @urun_idleri) = $adb->read_all("catalog_product", { offset => 0, limit => 50, keys_only => 1 });
 # Dönen liste: ($sayi, 1001, 1002, 1003, ...) - .db dosyasi okunmaz
 ```
 
@@ -73,4 +76,3 @@ my ($sayi, @urun_idleri) = $adb->read_all("catalog_product", 0, 50, keys_only =>
 - [Metot: read_all](TR-Method-read_all)
 - [Bayrak: keys_only](TR-Flag-keys_only)
 - [Dosya: .inx (Paketli ID Indeksi)](TR-File-inx)
-- [Dosya: .srt (Sirali Binary Indeks)](TR-File-srt)

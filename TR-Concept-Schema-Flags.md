@@ -20,19 +20,20 @@ Global bayraklar tum veritabani oturumunu etkilerken, tablo sema bayraklari **ta
 
 | Bayrak Adi | Veri Tipi | Varsayilan | Aciklama |
 | :--- | :--- | :--- | :--- |
-| **`id_type`** | `string` | `"num"` | Birincil anahtar tipi: `"num"` (64-bit tam sayi, `Q*`) veya `"ascii"` (maks 8 bayt, `a8*`). |
+| **`use_simple`** | `boolean` | `0` | `1`: 255 bayta kadar serbest metin anahtarlara (UUID, slug vb.) izin veren basit anahtar-değer modunu açar; `.inx` ikili indeksi üretilmez. |
 | **`auto_id`** | `boolean` | `1` | `1`: `insert_id` sirasinda otomatik artan ID tahsis edilir. `0`: ID uygulama tarafindan acikca saglanmalidir. |
 | **`keep_deleted`**| `boolean` | `0` | `1`: Silinen kayitlar fiziksel olarak yok edilmek yerine `.del` cop kutusu tablosuna tasinir. |
 | **`log_owner`** | `boolean` | `0` | `1`: Kayit ekleme ve degisikliklerinde kullanici, zaman ve eski deger `.aut` denetim gunlugune yazilir. |
 | **`use_counter`**| `boolean` | `0` | `1`: Hit/goruntulenme sayaclari icin yuksek eszamanli atomik `.cnt` dosyasini aktiflestirir. |
-| **`use_cache`** | `integer` | `0` | Onbellek modu: `0` (Disk), `1` (Dinamik TTL onbellegi), `2` (Kati RAM-Disk yansitmasi). |
-| **`cache_ttl`** | `integer` | `3600` | `use_cache => 1` modunda onbellegin gecerlilik suresi (saniye). |
+| **`use_ramdisk`** | `integer` | `0` | RAM-Disk seviyesi: `0` (Disk), `1` (RAM'de sadece indeksler), `2` (Tam RAM-Disk aynası), `3` (Uçucu RAM-disk, salt .db, indexesiz basit KV modu). |
+| **`ramdisk_ttl`** | `integer` | `300` | Yalnızca `use_ramdisk => 3` modunda geçerli olan zaman aşımı süresi (saniye). |
+| **`table_dir`**   | `string`  | `undef` | Özel depolama alt dizini (örn: `'siparis'` $\rightarrow$ `dbstore/siparis/`, `''` $\rightarrow$ `dbstore/`). Boş bırakılırsa varsayılan `tables/`. |
 | **`use_junk`** | `boolean` | `0` | `1`: Sicak/Soguk cift katmanli indekslemeyi aktiflestirir. Pasif kayitlar `.jnk` katmanina ayrilir. |
 | **`junk_rule`** | `string` | `""` | Bir kaydin ne zaman soguk katmana gececegini belirleyen kosul kurali (orn: `status eq 0`). |
 | **`match_block`**| `ARRAY-ref`| `[]` | Birebir eslesme ikincil indeksinin (`.fld`) olusturulacagi 1-tabanli blok numaralari listesi. |
 | **`search_block`**| `ARRAY-ref`| `[]` | Tam metin kelime indeksinin (`.src`) olusturulacagi 1-tabanli blok numaralari listesi. |
 | **`facet_block`**| `ARRAY-ref`| `[]` | Cok boyutlu facet filtre bitset indeksinin (`.fac`) olusturulacagi blok numaralari. |
-| **`sort_block`** | `ARRAY-ref`| `[]` | Tablo icin on-siralanmis binary indekslerin (`.srt`) olusturulacagi blok numaralari listesi (orn: `[ 3, 1 ]`). |
+| **`sort_block`** | `ARRAY-ref`| `[]` | Tablo icin on-siralanmis binary indekslerin (`.inx` icinde `s:`) olusturulacagi blok numaralari listesi (orn: `[ 3, 1 ]`). |
 | **`slug_block`** | `ARRAY-ref`| `[]` | Cift yonlu SEO URL haritasinin (`.slg`) cikarilacagi bloklar dizisi (orn: `[1, 4, 2]` $\rightarrow$ `1/4/2`). |
 | **`repeat_start`**| `integer` | `undef`| Dinamik genisleyen tekrarlayan alt satirlarin (siparis kalemleri) basladigi blok indeksi. |
 | **`repeat_ids`** | `integer` | `undef`| Tekrarlayan alt satirlardaki ID'lerin otomatik birlestirilip yazilacagi hedef blok. |
@@ -44,16 +45,16 @@ Global bayraklar tum veritabani oturumunu etkilerken, tablo sema bayraklari **ta
 ```text
 Sema Bayraklarinin Dosya Uretim Haritasi
 
- id_type / auto_id  ───────────────> .inx (8-Byte Paketli Birincil Indeks)
+ auto_id            ───────────────> .inx (8-Byte Paketli Birincil Indeks - Q>*)
  match_block        ───────────────> .fld (Birebir Eslesme Indeksi)
  search_block       ───────────────> .src (Tam Metin Arama Indeksi)
  facet_block        ───────────────> .fac & .unq (Facet Bitset & Sozluk Indeksi)
- sort_block         ───────────────> .srt (Onceden Siralanmis Binary Indeks)
+ sort_block         ───────────────> .inx (s: Onceden Siralanmis Binary Indeks)
  slug_block         ───────────────> .slg (URL Slug Haritasi)
  keep_deleted       ───────────────> .del (Cop Kutusu Tablosu)
  log_owner          ───────────────> .aut (Kullanici Denetim Gunlugu)
  use_counter        ───────────────> .cnt (Goruntulenme Sayac Deposu)
- use_cache          ───────────────> .cache (RAM-Disk Paylasimli Bellek)
+ use_ramdisk        ───────────────> RAM-Disk (Fiziksel RAM-Disk Depolama: .db, .inx vb.)
 ```
 
 ---
@@ -62,6 +63,9 @@ Sema Bayraklarinin Dosya Uretim Haritasi
 
 - [Kavram: AmberDB Tablo Semasi](TR-Concept-Table-Schema)
 - [Kavram: Global Bayraklar](TR-Concept-Global-Flags)
+- [Bayrak: use_ramdisk](TR-Flag-use_ramdisk)
+- [Bayrak: ramdisk_ttl](TR-Flag-ramdisk_ttl)
+- [Bayrak: table_dir](TR-Flag-table_dir)
 - [Bayrak: auto_id](TR-Flag-auto_id)
 - [Bayrak: keep_deleted](TR-Flag-keep_deleted)
 - [Bayrak: log_owner](TR-Flag-log_owner)

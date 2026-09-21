@@ -80,73 +80,64 @@ Kaynak koddan calisiyorsaniz, yeni surumu `git pull` ile aldiktan sonra testleri
 
 ## 4. RAM-Disk Paylasimli Bellek Yapilandirmasi
 
-AmberDB, yuksek trafikli tablolarda mikrosaniye alti ($<1\mu s$) okuma/yazma hizlarina ulasmak icin isletim sistemi duzeyinde bir RAM-Disk paylasimli bellek alanini (`dbstore/cache/`) kullanabilir.
+AmberDB, yuksek trafikli tablolarda mikrosaniye alti ($<1\mu s$) okuma/yazma hizlarina ulasmak icin isletim sistemi duzeyinde bir RAM-Disk paylasimli bellek alanini kullanabilir.
 
 ```text
 RAM-Disk Baglanti Mimarisi
 
- Linux:    /dev/shm veya tmpfs mount ──> dbstore/cache/
- Windows:  ImDisk Sanal Surucu (R:)  ──> dbstore/cache/ (Junction / Symlink)
+ Linux:    /dev/shm/amberdb_$dbname (Yerel Paylasimli Bellek)
+ Windows:  R:/amberdb_$dbname (ImDisk Sanal Surucu)
+ macOS:    /Volumes/amberdb_$dbname (APFS RAM-Disk)
 ```
 
-### Neden Root / Administrator Yetkisi Gereklidir?
-RAM-Disk olusturma, isletim sisteminin cekirdek bellek alanindan ozel bir blok tahsis edilmesini ve sanal bir dosya sistemi (`tmpfs` / `ImDisk`) olarak dosya agacina baglanmasini (`mount`) icerir. Isletim sistemi cekirdek guvenligi geregi, dosya sistemi baglama (mount) ve surucu olusturma islemleri **kesinlikle `root` (Linux/macOS) veya `Administrator` (Windows)** yetkisi gerektirir.
+### 4.1 RAM-Disk Yonetimi ve Komutlar
 
-### 4.1 RAM-Disk Yonetim Aracinin Kullanimi (`bin/setup_ramdisk.pl`)
+#### Windows (ImDisk ile):
+Windows ortamında `bin\setup_windows.bat` betiği ile RAM-disk yönetilir:
+```cmd
+:: RAM-Diski Baslatma (512MB, R: Surucusu):
+bin\setup_windows.bat start 512M R:
 
-AmberDB, tum platformlarda RAM-disk yonetimini otomatize eden `bin/setup_ramdisk.pl` betigiyle birlikte gelir.
+:: Durum Denetimi:
+bin\setup_windows.bat status
 
-#### Durum Denetimi (Yetki Gerektirmez):
-```bash
-perl bin/setup_ramdisk.pl --status
+:: RAM-Diski Sonlandirma:
+bin\setup_windows.bat stop R:
 ```
-
-#### RAM-Diski Baslatma (Mount):
-```bash
-# Linux / macOS (Sudo ile):
-sudo perl bin/setup_ramdisk.pl --start --size 512M
-
-# Windows (Yonetici PowerShell / CMD):
-perl bin/setup_ramdisk.pl --start --size 512M --drive R:
-```
-
-#### RAM-Diski Sonlandirma (Unmount):
-```bash
-# Linux / macOS:
-sudo perl bin/setup_ramdisk.pl --stop
-
-# Windows:
-perl bin/setup_ramdisk.pl --stop
-```
-
-### 4.2 Platforma Ozel Yardimci Betikler
-
-AmberDB deposunda `bin/` altinda her kabuk icin hazir betikler mevcuttur:
-- **Linux / Unix Bash:** `sudo ./bin/setup_ramdisk.sh start 512M`
-- **Windows PowerShell:** `powershell -ExecutionPolicy Bypass -File .\bin\setup_ramdisk.ps1 -Action start -Size 512MB`
-- **Windows Batch (CMD):** `.\bin\setup_ramdisk.bat start`
 
 > [!IMPORTANT]
 > **Windows'ta ImDisk Gereksinimi:**  
 > Windows ortaminda RAM-disk kullanmak icin sisteminizde **ImDisk Toolkit** kurulu olmalidir (`choco install imdisk-toolkit` veya resmi yukleyiciden).
 
-### 4.3 Kod Icinden RAM-Disk Teshisi
+#### Linux:
+Linux ortamında `/dev/shm` dizini işletim sistemi tarafından doğrudan paylaşımlı bellek olarak sunulur ve AmberDB tarafından otomatik olarak kullanılır.
 
-Uygulamaniz icerisinde RAM-diskin aktif olup olmadigini `$adb->cache_setup()` metodu ile dogrulayabilirsiniz:
+#### macOS:
+macOS ortaminda Apple'in yerel `hdiutil` araci ile `/Volumes` altina baglanan APFS RAM-disk birimleri motor tarafindan otomatik olarak tespit edilir.
+
+#### Arka Plan Eşitleme Daemon'ı (Tier 4):
+Tier 4 (asenkron gecikmeli yazma) kullanılan ortamlarda günlüğü diske yansıtmak için supervisor daemon başlatılır:
+```bash
+perl bin/amberdb_daemon.pl start
+perl bin/amberdb_daemon.pl status
+perl bin/amberdb_daemon.pl stop
+```
+
+### 4.2 Perl İçerisinden Şeffaf Entegrasyon
+
+RAM-disk bağlandıktan sonra, AmberDB ile entegrasyon tamamen şeffaf gerçekleşir. `use_ramdisk` seçeneği küresel veya tablo bazında yapılandırıldığında motor otomatik olarak RAM-diskin bağlı olup olmadığını doğrular. Bağlıysa işlemler doğrudan RAM hızında yürütülür; bağlı değilse AmberDB katı Sıfır-Fallback (`Strict Zero-Fallback`) mimarisiyle tüm RAM-disk yollarını boş dize (`""`) olarak değerlendirir ve doğrudan kalıcı disk depolaması üzerinden çalışır.
 
 ```perl
 use AmberDB;
 
-my $adb = AmberDB->new(path => { dbase_dir => "./dbstore" });
+# Şeffaf RAM-disk hızlandırması etkinleştirilmiş veritabanı başlatma
+my $adb = AmberDB->new(
+    cfg  => { use_ramdisk => 1 },
+    path => { dbase_dir   => "./dbstore" }
+);
 
-# RAM-disk teshis raporu al
-my $teshis = $adb->cache_setup();
-
-if ($teshis->{is_mounted}) {
-    print "RAM-Disk Aktif: $teshis->{mount_type}, Boyut: $teshis->{cache_size}\n";
-} else {
-    print "RAM-Disk bagli degil, standart disk depolamasi kullaniliyor.\n";
-}
+# Standart metotlar otomatik olarak bellek hızında çalışır
+my @kayit = $adb->read_id("catalog_category", 12);
 ```
 
 ---
@@ -156,6 +147,3 @@ if ($teshis->{is_mounted}) {
 - [Rehber: AmberDB Nedir?](TR-Guide-AmberDB-Nedir)
 - [Rehber: AmberDB Nasil Kullanilir?](TR-Guide-Kullanim)
 - [Kavram: RAM-Disk Hizlandirmasi](TR-Concept-RAM-Disk-Acceleration)
-- [Metot: cache_setup](TR-Method-cache_setup)
-- [Metot: cache_preload](TR-Method-cache_preload)
-- [Dosya: .cache (Onbellek)](TR-File-cache)

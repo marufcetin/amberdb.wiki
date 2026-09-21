@@ -27,7 +27,7 @@ CRUD operasyonlari tekil islemler (`insert_id`, `read_id`, `modify_id`, `delete_
 
 ### 2.1 Tekil Kayit Ekleme (`insert_id`)
 
-Yeni kayit eklenirken dizinin 0. indisine `0` veya `undef` atanir. `insert_id` cagrildiginda motor benzersiz bir 64-bit otomatik ID uretir, tum ikincil indeksleri (`.inx`, `.fld`, `.src`, `.fac`, `.srt`, `.slg`) aninda gunceller ve uretilen yeni ID'yi dondurur.
+Yeni kayit eklenirken dizinin 0. indisine `0` veya `undef` atanir. `insert_id` cagrildiginda motor benzersiz bir 64-bit otomatik ID uretir, tum ikincil indeksleri (`.inx`, `.fld`, `.src`, `.fac`, `.slg`) aninda gunceller ve uretilen yeni ID'yi dondurur.
 
 ```perl
 # 0. indiste 0 ile tanimlama
@@ -57,7 +57,7 @@ my @toplu_kayitlar = (
 );
 
 # Eklenen kayitlarin ID durum ozeti ($statu->{ID} = 1) doner:
-my $statu = $adb->insert_list("catalog_products", @toplu_kayitlar);
+my $statu = $adb->insert_list("catalog_product", @toplu_kayitlar);
 print "Toplu ekleme tamamlandi. Eklenen ID'ler: " . join(", ", keys %$statu) . "\n";
 ```
 
@@ -92,13 +92,16 @@ my @tum_kayitlar = $adb->read_all("member_users");
 # 2. Sayfali okuma (limit > 0: Ilk donus degeri toplam eslesen tamsayisidir)
 my ($toplam_sayi, @sayfa) = $adb->read_all(
     "member_users",
-    start => 0,
-    limit => 20,
-    sort  => -1 # 1. bloka gore artan sirala
+    {
+        offset => 0,
+        limit  => 20,
+        sort   => -1, # 1. bloka gore artan sirala
+    }
 );
 
 # 3. Yalnizca ID'leri okuma (keys_only - ultra dusuk bellek)
-my ($toplam, @sayfa_idleri) = $adb->read_all("member_users", 0, 50, keys_only => 1);
+my ($toplam, @sayfa_idleri) = $adb->read_all("member_users", { offset => 0, limit => 50, keys_only => 1 });
+my @tum_idleri              = $adb->read_all("member_users", { keys_only => 1 });
 ```
 
 ### 3.3 Toplu ID ile Okuma (`read_list`)

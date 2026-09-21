@@ -13,8 +13,8 @@
 **Katmanli Sicak/Soguk Depolama ve Junk Indeksleme**, AmberDB'nin aktif islemler goren sicak veriler ile pasif, suresi dolmus, tukenmis veya arsivlik soguk verileri otomatik olarak ayristiran yasam dongusu yonetim mekanizmasidir.
 
 Eski veya pasif kayitlari ayri tablolara tasimak yerine (bu durum kayit ID'lerinin bozulmasina ve uygulama kodunun karmasiklasmasina yol acar), AmberDB tum kayitlari tek bir ana `.db` tablosunda saklar; ancak ikincil indeksleri iki ayri katmana boler:
-- **Sicak / Aktif Katman (A Katmani):** Aktif kayitlar standart indeks dosyalarinda tutulur (`.inx`, `.fld`, `.src`, `.fac`, `.srt`).
-- **Soguk / Junk Katmani (B Katmani):** Pasif veya stogu bitmis kayitlar ayri junk indeks dosyalarinda tutulur (`.jinx`, `.jfld`, `.jsrc`).
+- **Sicak / Aktif Katman (A Katmani):** Aktif kayitlar standart indeks dosyalarinda tutulur (`.inx`, `.fld`, `.src`, `.fac`, `.slg`).
+- **Soguk / Junk Katmani (B Katmani):** Pasif veya stogu bitmis kayitlar `j:` on ekiyle ayni indeks dosyalarinda (`.inx`, `.fld`, `.src`) tutulur.
 
 Sorgular yalnizca aktif kayitlari (`jnktype => 'A'`), yalnizca arsivi (`jnktype => 'B'`) veya tek geciste her iki katmani birlestiren hibrit sirali sonuclari (`jnktype => 'AB'`) aninda getirebilir.
 
@@ -31,10 +31,10 @@ Katmanli Depolama ve Indeksleme Mimarisi
                                                                         
        A Katmani (Sicak Depolama)                                B Katmani (Soguk Depolama)
                          
- Birincil Indeks: .inx                                   Birincil Indeks: .jinx        
- Alan Esleme:     _1.fld                                 Alan Esleme:     _1.jfld      
- Arama Indeksi:   _3.src                                 Arama Indeksi:   _3.jsrc      
- Facet Bitset:    _4.fac                                
+ Birincil Indeks: .inx ("keys")                          Birincil Indeks: .inx ("j:keys")
+ Alan Esleme:     .fld ("$blk:$val")                     Alan Esleme:     .fld ("j:$blk:$val")
+ Arama Indeksi:   .src ("$blk:$word")                    Arama Indeksi:   .src ("j:$blk:$word")
+ Facet Indeksi:   .fac                                
 
 ```
 
@@ -76,17 +76,21 @@ Tablo semasinda (`schema/*.table`) junk kurallari tanimlanir:
 # 1. Magaza on yuzunde yalnizca aktif urunleri arama
 my ($aktif_sayi, @magaza_sonuclari) = $adb->search_table(
     "catalog_product", "kablosuz klavye",
-    start   => 0,
-    limit   => 20,
-    jnktype => 'A'
+    {
+        offset  => 0,
+        limit   => 20,
+        jnktype => 'A',
+    }
 );
 
 # 2. Tum veritabaninda (aktif + pasif) hibrit arama yapma
 my ($toplam_sayi, @arsiv_sonuclari) = $adb->search_table(
     "catalog_product", "kablosuz klavye",
-    start   => 0,
-    limit   => 20,
-    jnktype => 'AB'
+    {
+        offset  => 0,
+        limit   => 20,
+        jnktype => 'AB',
+    }
 );
 ```
 
@@ -98,4 +102,3 @@ my ($toplam_sayi, @arsiv_sonuclari) = $adb->search_table(
 - [Metot: field_fetch](TR-Method-field_fetch)
 - [Bayrak: use_junk](TR-Flag-use_junk)
 - [Bayrak: jnktype](TR-Flag-jnktype)
-- [Dosya: .jinx (Junk Birincil Indeksi)](TR-File-jinx)

@@ -3,14 +3,14 @@
 [Turkce Dokumantasyon](TR-File-inx) | [English Documentation](File-inx)
 
 > **Kategori:** Dosya Formatlari ve Depolama  
-> **Konum:** `dbstore/tables/${tablo_adi}.inx`  
+> **Konum:** `dbstore/table/${tablo_adi}.inx`  
 > **Format:** Bitisik Sabit Genislikli Ikili Dizi (Kayit basina 8 bayt)
 
 ---
 
 ## 1. Tanim ve Genel Bakis
 
-`.inx` dosyasi, 64-bit isaretsiz tamsayilarin araliksiz paketlendigi (`pack("Q*", @ids)` / `pack("a8*", @ids)`) bir ikili (binary) indekstir. Dosya boyutu bolu 8 islemiyle (`-s $file / 8`) aninda $O(1)$ sayim ve dosya ofsetine atlama (`seek`) ile aninda sayfalama saglar.
+`.inx` dosyasi, 64-bit Big-Endian isaretsiz tamsayilarin araliksiz paketlendigi (`pack("(Q>)*", @ids)`) bir ikili (binary) indekstir. Dosya boyutu bolu 8 islemiyle (`-s $file / 8`) aninda $O(1)$ sayim ve dosya ofsetine atlama (`seek`) ile aninda sayfalama saglar.
 
 ---
 
